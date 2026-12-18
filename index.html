@@ -115,6 +115,19 @@ body[data-page="accueil"]{color:#f2f2f2;background:radial-gradient(circle at 85%
 .t{padding:10px 4px 0}
 .t h3{margin:0;font-size:1.2rem;font-weight:inherit}
 .t small{opacity:.7}
+/* PORTE D'ENTRÉE */
+body[data-page="porte"]{background:radial-gradient(circle at 50% 0,#ff6a1a2e 0,transparent 50%),#0d0f12;color:#fff;font-family:"Barlow Condensed",sans-serif}
+.porte{max-width:560px;margin:8vh auto 0;text-align:center}
+.porte .tag{display:inline-block;color:#ff6a1a;border:1px solid #ff6a1a;border-radius:3px;padding:4px 12px;letter-spacing:.16em;font-weight:600}
+.porte .intro{margin:22px 0 0;font-size:1.5rem;font-weight:600;letter-spacing:.04em;color:#ffffffb3}
+.porte h1{font-weight:800;text-transform:uppercase;font-size:clamp(2.2rem,8vw,3.4rem);line-height:1;margin:14px 0 26px}
+.porte .rep{display:grid;gap:12px}
+.porte button{font:inherit;font-size:1.4rem;font-weight:600;color:#fff;background:#161a1f;border:1px solid #2a2f37;border-left:4px solid #ff6a1a;border-radius:6px;padding:14px 18px;text-align:left;cursor:pointer}
+.porte button:hover,.porte button:focus-visible{border-color:#ff6a1a;outline:none}
+.porte .err{min-height:1.6em;margin:18px 0 0;color:#ff6a6a;font-size:1.2rem}
+.porte.secoue{animation:secoue .35s}
+@keyframes secoue{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){.porte.secoue{animation:none}}
 </style>
 </head>
 <body>
@@ -213,13 +226,50 @@ function categorie(k){
   });
 }
 
+// === QUESTION D'ENTRÉE : À MODIFIER ===
+// "bonne" = numéro de la bonne réponse dans "choix" (0 = la première)
+const QUESTIONS = [
+  { q: "Mon mois de naissance?", choix: ["Juin", "Mai", "Juillet", "décembre"], bonne: 0 }
+  // tu peux ajouter d'autres questions : il faudra toutes les réussir
+];
+
+function deverrouille(){ try{ return sessionStorage.getItem("ok") === "1"; }catch(e){ return false; } }
+
+function porte(){
+  document.body.dataset.page = "porte";
+  app.className = "";
+  let n = 0;
+  const afficher = () => {
+    const Q = QUESTIONS[n];
+    app.innerHTML = `<div class="porte"><span class="tag">ACCÈS PRIVÉ</span><p class="intro">Avant tout : t’es pas un infiltré ? 🕵️<br>Prouve-le.</p><h1></h1><div class="rep"></div><p class="err" role="alert"></p></div>`;
+    const box = app.querySelector(".porte");
+    box.querySelector("h1").textContent = Q.q;
+    Q.choix.map((txt,i) => ({txt,i})).sort(() => Math.random() - .5).forEach(c => {
+      const b = document.createElement("button");
+      b.textContent = c.txt;
+      b.onclick = () => {
+        if (c.i === Q.bonne){
+          if (++n < QUESTIONS.length) return afficher();
+          try{ sessionStorage.setItem("ok","1"); }catch(e){}
+          route();
+        } else {
+          box.querySelector(".err").textContent = "Raté. T'es sûr que t'es un pote ? 🤨";
+          box.classList.remove("secoue"); void box.offsetWidth; box.classList.add("secoue");
+        }
+      };
+      box.querySelector(".rep").appendChild(b);
+    });
+  };
+  afficher();
+}
+
 function route(){
   const h = location.hash.slice(1);
   pages[h] ? categorie(h) : accueil();
   window.scrollTo(0,0);
 }
-addEventListener("hashchange", route);
-route();
+addEventListener("hashchange", () => { if (deverrouille()) route(); });
+deverrouille() ? route() : porte();
 </script>
 </body>
 </html>
