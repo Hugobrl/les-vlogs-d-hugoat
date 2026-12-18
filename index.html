@@ -145,9 +145,16 @@ const videos = {
     { titre: "MONTÉNÉGRO 2025", lien: "https://youtu.be/P2uRWOYV5z8" },
     { titre: "Croatie 2025🇭🇷", lien: "https://youtu.be/fwkLrPcuy7c" },
     { titre: "Corse 2024", lien: "https://youtu.be/cuejZMIXsYI" },
-    { titre: "LOT 2024 feat. les Bescond", lien: "https://youtu.be/cBItWEvL-zs" }
   ],
-  quotidien: [],
+  quotidien: [
+    { titre: "CAMPING AVEC LA TEAM 🏕️🎢", lien: "https://youtu.be/XJrocqStUG4" },
+    { titre: "J'ai doro à la fête de la musique 🫪", lien: "https://youtu.be/MO3epyNvkCc" },
+    { titre: "Ne laissez pas ce vlog ✨s'échapper✨", lien: "https://youtu.be/KYAkVe6asao" },
+    { titre: "On a encore gagné…", lien: "https://youtu.be/U22_o1WH5x8" },
+    { titre: "Les friteuses sont de sortie", lien: "https://youtu.be/aA50rwPJT3s" },
+    { titre: "La voiture de charlotte explose…", lien: "https://youtu.be/FStfHNcq6_k" },
+    { titre: "POV : trois jours dans ma vie", lien: "https://youtu.be/s8caUSuCI24" }
+  ],
   soiree:    [
     { titre: "Nouvel an en pétard 🧨 | 2026 à Perros", lien: "https://youtu.be/isOOXPE4qyY?is=AvwwBvGSzvBtz-Jt" },
     { titre: "Vous connaissez le proverbe...", lien: "https://youtu.be/TowtrGAJT4M" },
@@ -161,7 +168,7 @@ const LIEN_LYCEE = "https://hugobrl.github.io/lesvlogs-dulycee/";
 
 const pages = {
   voyage:    { e:"🌍", nom:"Voyage",          phrase:"Des cartes postales en vidéo." },
-  quotidien: { e:"☕", nom:"Ma vie",          phrase:"Mes journées, tout simplement." },
+  quotidien: { e:"☕", nom:"Ma vie",          phrase:"Mes journées en bien." },
   soiree:    { e:"🪩", nom:"Soirée",          phrase:"Les nuits qu’on n’oublie pas." }
 };
 const app = document.getElementById("app");
@@ -230,7 +237,7 @@ function categorie(k){
 // === QUESTION D'ENTRÉE : À MODIFIER ===
 // "bonne" = numéro de la bonne réponse dans "choix" (0 = la première)
 const QUESTIONS = [
-  { q: "Mon jour de naissance ? ?", choix: ["6", "27", "12", "9"], bonne: 0 }
+  { q: "Mon jour de naissance ?", choix: ["6", "27", "12", "9"], bonne: 0 }
   // tu peux ajouter d'autres questions : il faudra toutes les réussir
 ];
 
