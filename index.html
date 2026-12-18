@@ -124,6 +124,7 @@ body[data-page="porte"]{background:radial-gradient(circle at 50% 0,#ff6a1a2e 0,t
 .porte .rep{display:grid;gap:12px}
 .porte button{font:inherit;font-size:1.4rem;font-weight:600;color:#fff;background:#161a1f;border:1px solid #2a2f37;border-left:4px solid #ff6a1a;border-radius:6px;padding:14px 18px;text-align:left;cursor:pointer}
 .porte button:hover,.porte button:focus-visible{border-color:#ff6a1a;outline:none}
+.porte button:disabled{opacity:.35;cursor:not-allowed;border-left-color:#555}
 .porte .err{min-height:1.6em;margin:18px 0 0;color:#ff6a6a;font-size:1.2rem}
 .porte.secoue{animation:secoue .35s}
 @keyframes secoue{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
@@ -229,17 +230,44 @@ function categorie(k){
 // === QUESTION D'ENTRÉE : À MODIFIER ===
 // "bonne" = numéro de la bonne réponse dans "choix" (0 = la première)
 const QUESTIONS = [
-  { q: "Mon mois de naissance?", choix: ["Juin", "Mai", "Juillet", "décembre"], bonne: 0 }
+  { q: "Mon jour de naissance ? ?", choix: ["6", "27", "12", "9"], bonne: 0 }
   // tu peux ajouter d'autres questions : il faudra toutes les réussir
 ];
 
 function deverrouille(){ try{ return sessionStorage.getItem("ok") === "1"; }catch(e){ return false; } }
 
+const DUREE_VERROU = 10 * 60 * 1000; // 10 minutes
+function finVerrou(){ try{ return Number(localStorage.getItem("verrou")) || 0; }catch(e){ return 0; } }
+function poseVerrou(){ try{ localStorage.setItem("verrou", String(Date.now() + DUREE_VERROU)); }catch(e){} }
+
 function porte(){
   document.body.dataset.page = "porte";
   app.className = "";
   let n = 0;
+  let timer;
+  // bloque les boutons et affiche le compte à rebours tant que le verrou est actif
+  const appliquerVerrou = box => {
+    clearInterval(timer);
+    const err = box.querySelector(".err");
+    const maj = () => {
+      const reste = finVerrou() - Date.now();
+      const btns = box.querySelectorAll("button");
+      if (reste > 0){
+        box.dataset.lock = "1";
+        btns.forEach(b => b.disabled = true);
+        const s = Math.ceil(reste / 1000);
+        err.textContent = "Raté ⏳ Réessaie dans " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+      } else {
+        clearInterval(timer);
+        btns.forEach(b => b.disabled = false);
+        if (box.dataset.lock){ err.textContent = ""; delete box.dataset.lock; }
+      }
+    };
+    maj();
+    timer = setInterval(maj, 1000);
+  };
   const afficher = () => {
+    clearInterval(timer);
     const Q = QUESTIONS[n];
     app.innerHTML = `<div class="porte"><span class="tag">ACCÈS PRIVÉ</span><p class="intro">Avant tout : t’es pas un infiltré ? 🕵️<br>Prouve-le.</p><h1></h1><div class="rep"></div><p class="err" role="alert"></p></div>`;
     const box = app.querySelector(".porte");
@@ -250,15 +278,19 @@ function porte(){
       b.onclick = () => {
         if (c.i === Q.bonne){
           if (++n < QUESTIONS.length) return afficher();
+          clearInterval(timer);
           try{ sessionStorage.setItem("ok","1"); }catch(e){}
           route();
         } else {
-          box.querySelector(".err").textContent = "Raté. T'es sûr que t'es un pote ? 🤨";
+          poseVerrou();
+          n = 0; // si plusieurs questions, on recommence au début après le chrono
+          appliquerVerrou(box);
           box.classList.remove("secoue"); void box.offsetWidth; box.classList.add("secoue");
         }
       };
       box.querySelector(".rep").appendChild(b);
     });
+    appliquerVerrou(box); // si la page est rechargée pendant le chrono, il continue
   };
   afficher();
 }
