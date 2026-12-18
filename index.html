@@ -194,7 +194,7 @@ function categorie(k){
   app.innerHTML = `
     <a class="back" href="#">← Accueil</a>
     <div class="hero"><div class="big">${p.e}</div><h1>${p.nom}</h1><p>${p.phrase}</p></div>
-    ${liste ? `<ul>${liste}</ul>` : `<p class="vide">Les premiers vlogs arrivent bientôt ✨</p>`}`;
+    ${liste ? `<ul>${liste}</ul>` : `<p class="vide">Le site est en construction, le reste arrive bientôt... .🏗️🏗️🏗️</p>`}`;
   // titres et dates insérés en texte brut
   app.querySelectorAll("li").forEach((li,i) => {
     li.querySelector("h3").textContent = videos[k][i].titre || "Vlog " + (i+1);
